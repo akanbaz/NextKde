@@ -802,7 +802,7 @@ PopupWindow {
         Rectangle {
             anchors.fill: parent
             radius: AppearanceTokens.surface.pick(AppearanceTokens.shape.extraLarge, 26)
-            color: "#ffffff"
+            color: "#cba6f7"
             opacity: ThemeService.isDark ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 140 } }
         }
@@ -820,7 +820,7 @@ PopupWindow {
             layer.enabled: true
             layer.effect: MultiEffect {
                 colorization: 1.0
-                colorizationColor: ThemeService.isDark ? "#000000" : "#ffffff"
+                colorizationColor: ThemeService.isDark ? "#11111b" : "#cdd6f4"
             }
         }
         MouseArea {

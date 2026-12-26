@@ -7,14 +7,13 @@ import "../../../Kos/Ui"
 // Hosts supply geometry, clipping and transition opacity, not a second tint.
 LiquidGlassPanel {
     cornerExponent: 2.0
-    baseColor: ThemeService.backgroundColor
+    baseColor: "#1e1e2e"
     material: "regular"
     materialDepth: 0
     blurOverrideEnabled: true
-    // The normalized minimum maps to KWin blur level 1.
-    blurStrength: 0
+    blurStrength: 0.72
     scrimEnabled: AppearanceTokens.surface.usesBackdrop
-    scrimLevel: AppearanceTokens.bar.popupScrimLevel
+    scrimLevel: "readable"
     ambientPrimary: WallpaperColorSource.primary
     ambientSecondary: WallpaperColorSource.secondary
     ambientStrength: 0.35 * AppearanceTokens.glass.ambientMultiplier
