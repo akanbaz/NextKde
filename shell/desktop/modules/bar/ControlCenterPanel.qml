@@ -218,7 +218,9 @@ PopupWindow {
         width: panel.controlCenterWidth
         height: panel.naturalContentHeight
         y: panel.dockFacingLayout ? Math.max(0, controlViewport.height - height) : 0
-        scale: AppearanceTokens.motion.popupStartScale + (1 - AppearanceTokens.motion.popupStartScale) * popupMotion.progress
+        // Keep the 15-card Wayland SurfaceShape container at 1.0 scale during reveal
+        // so KWin does not recompute 15 blur/glass masks per frame on Iris Xe.
+        scale: 1.0
         transformOrigin: !panel.dockHosted ? Item.Top
             : panel.dockEdge === "left" ? Item.Left : panel.dockEdge === "right" ? Item.Right : Item.Bottom
     }
@@ -378,8 +380,7 @@ PopupWindow {
     }
     // A tonal/non-glass theme draws its own surface and publishes no shapes, so
     // the window must not ask KWin for a backdrop either.
-    BackgroundEffect.blurRegion: (AppearanceTokens.surface.usesKwinBlur && panel.visible
-        && popupMotion.progress > 0)
+    BackgroundEffect.blurRegion: (AppearanceTokens.surface.usesKwinBlur && panel.visible)
         ? cardsBlurRegion : null
 
     // Position the cards at their grid offsets (top-right origin). One pass on

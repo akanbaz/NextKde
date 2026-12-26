@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import qs.desktop.modules.bar
 import qs.desktop.modules.common
 
@@ -47,7 +48,12 @@ Item {
     // contain their own full-bleed header or artwork, so mask their composed
     // layer to the same continuous contour that KWin uses for glass cards. The
     // tonal backend and the KWin-backed card already have their own mask path.
+    readonly property real _dpr: Math.max(1, root.Window.window?.devicePixelRatio ?? Screen.devicePixelRatio ?? 1)
     layer.enabled: root.usesColorArtwork && !root.tonalSurface
+    layer.textureSize: layer.enabled
+        ? Qt.size(Math.max(1, Math.round(root.width * root._dpr)),
+            Math.max(1, Math.round(root.height * root._dpr)))
+        : Qt.size(0, 0)
     layer.effect: SquircleMask {
         cornerRadius: root.radius
         cornerExponent: AppearanceTokens.shape.cornerExponent

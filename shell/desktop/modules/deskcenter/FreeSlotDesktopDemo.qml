@@ -39,7 +39,7 @@ Item {
     readonly property int capacity: columnCount * rowCount
     readonly property real gridWidth: columnCount * cellWidth
         + Math.max(0, columnCount - 1) * cellGap
-    readonly property real gridOriginX: validX + validWidth - gridWidth
+    readonly property real gridOriginX: validX
     // `slots` is the durable layout. `previewSlots` is a private drag-time
     // layout: delegates animate it immediately, but it becomes durable only
     // when a valid drop is committed.
@@ -366,7 +366,7 @@ Item {
     }
 
     function pointForSlot(slot) {
-        const column = columnCount - 1 - Math.floor(slot / rowCount)
+        const column = Math.floor(slot / rowCount)
         const row = slot % rowCount
         return Qt.point(gridOriginX + column * columnPitch, validY + row * rowPitch)
     }
@@ -381,7 +381,7 @@ Item {
         const row = Math.floor(localY / rowPitch)
         if (column < 0 || column >= columnCount || row < 0 || row >= rowCount)
             return -1
-        return (columnCount - 1 - column) * rowCount + row
+        return column * rowCount + row
     }
 
     function pointInGap(pointX, pointY) {

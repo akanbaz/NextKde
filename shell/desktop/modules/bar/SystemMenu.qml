@@ -63,12 +63,14 @@ Item {
             ? Qt.rgba(root.color.r, root.color.g, root.color.b, 0.16) : "transparent"
     }
 
-    BundledIcon {
+    Image {
         anchors.centerIn: parent
-        name: "nextkde"
-        size: root.size
-        color: root.color
-        outlined: !AppearanceTokens.bar.macStyle
+        width: root.size
+        height: root.size
+        source: "file:///usr/share/icons/cachyos.svg"
+        sourceSize: Qt.size(Math.round(root.size * 2), Math.round(root.size * 2))
+        fillMode: Image.PreserveAspectFit
+        smooth: true
     }
 
     MouseArea {

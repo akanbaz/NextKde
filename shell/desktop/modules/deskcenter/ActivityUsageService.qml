@@ -77,32 +77,29 @@ QtObject {
     // Report the foreground desktop id to the service so it can attribute
     // session time. An empty appID ends attribution while no window is active.
     function sendActiveApp() {
-        DataClient.request("activity.active-app", {
-            appID: activeAppId, name: activeAppName, icon: activeAppIcon
-        })
+        // Disabled: DeskCenter activity widget is not used.
     }
     property Connections windowConnection: Connections {
         target: WindowService
+        enabled: false
         function onRevisionChanged() { service.updateActiveApp() }
     }
     property Timer refreshTimer: Timer {
         interval: 10000
         repeat: true
-        running: DataClient.socket.connected
-        triggeredOnStart: true
+        running: false
+        triggeredOnStart: false
         onTriggered: service.reload()
     }
     property Connections dataTransport: Connections {
         target: DataClient
+        enabled: false
         function onTransportChanged(connected) {
             if (connected) {
                 service.reload()
-                // active-app is a fire-and-forget write that fails fast while
-                // disconnected; re-report the foreground app or attribution
-                // stays stale until the next focus change.
                 service.sendActiveApp()
             }
         }
     }
-    Component.onCompleted: reload()
+    Component.onCompleted: {}
 }

@@ -27,8 +27,8 @@ QtObject {
     readonly property string stateLoading: "loading"
     readonly property string stateReady: "ready"
     readonly property string stateUnavailable: "unavailable"
-    property string state: stateLoading
-    readonly property bool ready: state === stateReady
+    property string state: stateUnavailable
+    readonly property bool ready: false
     property string errorMessage: ""
 
     // The service writes the snapshot within moments of D-Bus activation,
@@ -83,9 +83,9 @@ QtObject {
 
     property FileView _snapshot: FileView {
         id: snapshot
-        path: service.snapshotPath
-        watchChanges: true
-        preload: true
+        path: ""
+        watchChanges: false
+        preload: false
         onLoaded: service.applySnapshot(text())
         onFileChanged: settle.restart()
     }
@@ -93,7 +93,7 @@ QtObject {
     // QML timers fire once unless repeat is enabled.
     property Timer _availabilityGrace: Timer {
         interval: service.availabilityGraceMs
-        running: true
+        running: false
         onTriggered: {
             if (service.state !== service.stateReady)
                 service.state = service.stateUnavailable
@@ -104,13 +104,13 @@ QtObject {
         id: settle
         interval: 180
         repeat: false
-        onTriggered: snapshot.reload()
+        onTriggered: {}
     }
 
     property Timer _periodicRefresh: Timer {
         interval: 30000
         repeat: true
-        running: true
-        onTriggered: snapshot.reload()
+        running: false
+        onTriggered: {}
     }
 }

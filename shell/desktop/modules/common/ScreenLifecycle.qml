@@ -68,7 +68,7 @@ QtObject {
         usableScreens = screens
         outputAvailable = nextScreen !== null
         if (nextScreen !== null && nextScreen !== activeScreen) {
-            console.log("[ScreenLifecycle] 选定主屏幕:", nextScreen.name, "几何坐标:", nextScreen.x, nextScreen.y, nextScreen.width, nextScreen.height)
+            console.log("[ScreenLifecycle] selected primary screen:", nextScreen.name, "geometry:", nextScreen.x, nextScreen.y, nextScreen.width, nextScreen.height)
             activeScreen = nextScreen
         }
     }

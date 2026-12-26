@@ -1,3 +1,4 @@
+import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.desktop.modules.common
@@ -44,50 +45,50 @@ Scope {
         function hide(): void { StageModeService.setEnabled(false) }
         function toggle(): void { StageModeService.toggle() }
         // 无头验证钩子（同 dock-debug 惯例）：模拟点击第一张卡走同拍交换
-        function debugEngageFirst(): string { return stageWindow.debugEngageFirst() }
+        function debugEngageFirst(): string { return stageLoader.item ? stageLoader.item.debugEngageFirst() : "stage-disabled" }
         // 无头点击任意卡（排障钩子；跨应用退位/停泊路径的确定性复现）
         function debugEngageIndex(index: int): string {
-            return stageWindow.debugEngageIndex(index)
+            return stageLoader.item ? stageLoader.item.debugEngageIndex(index) : "stage-disabled"
         }
         // 无头悬停模拟：debugHover <index> <true|false>（验证 hover 管线）
         function debugHover(index: int, over: bool): string {
-            return stageWindow.debugHover(index, over)
+            return stageLoader.item ? stageLoader.item.debugHover(index, over) : "stage-disabled"
         }
         // 显示桌面开关（与空桌面左键同路径）：收编全部 / 整组放出来
-        function deskReveal(): void { stageWindow.toggleDeskReveal() }
+        function deskReveal(): void { if (stageLoader.item) stageLoader.item.toggleDeskReveal() }
         // 无头拖拽模拟：debugDrag <from> <to>（顺序表转正+矩形重发布链路）
         function debugDrag(fromIndex: int, toIndex: int): string {
-            return stageWindow.debugDrag(fromIndex, toIndex)
+            return stageLoader.item ? stageLoader.item.debugDrag(fromIndex, toIndex) : "stage-disabled"
         }
         // 几何快照：窗口/堆叠区高度 + 各卡当前 y/scale/z（排障用）
-        function debugGeom(): string { return stageWindow.debugGeom() }
+        function debugGeom(): string { return stageLoader.item ? stageLoader.item.debugGeom() : "stage-disabled" }
         // 无头验证钩子：强制抽屉检测（"on"/"off"/"auto"=恢复真实判定）
         function debugFullscreen(mode: string): string {
-            return stageWindow.debugFullscreen(mode)
+            return stageLoader.item ? stageLoader.item.debugFullscreen(mode) : "stage-disabled"
         }
         // 显示桌面开关状态机快照（抗打断排障）
-        function deskState(): string { return stageWindow.deskState() }
+        function deskState(): string { return stageLoader.item ? stageLoader.item.deskState() : "stage-disabled" }
         // 无头合并/拆分（自由组合链路验证）：debugMerge <from> <to> / debugSplit <i>
         function debugMerge(fromIndex: int, toIndex: int): string {
-            return stageWindow.debugMerge(fromIndex, toIndex)
+            return stageLoader.item ? stageLoader.item.debugMerge(fromIndex, toIndex) : "stage-disabled"
         }
         function debugSplit(index: int): string {
-            return stageWindow.debugSplit(index)
+            return stageLoader.item ? stageLoader.item.debugSplit(index) : "stage-disabled"
         }
         // 无头合并手势模拟（驻留门控链路）：
         //   debugMergeGesture <from> <to> center|pass|timer|merge|moveaway
         function debugMergeGesture(fromIndex: int, toIndex: int,
                 mode: string): string {
-            return stageWindow.debugMergeGesture(fromIndex, toIndex, mode)
+            return stageLoader.item ? stageLoader.item.debugMergeGesture(fromIndex, toIndex, mode) : "stage-disabled"
         }
         // round30 调研探针：对第 index 张卡的窗口发起 zkde_screencast 活体流
         // 请求，journal 里看 stream probe nodeId=（>0 = 授权+协议全通）
         function debugStreamProbe(index: int): string {
-            return stageWindow.debugStreamProbe(index)
+            return stageLoader.item ? stageLoader.item.debugStreamProbe(index) : "stage-disabled"
         }
         // 排障：全卡走一遍宿主侧空脸重置（验证自愈机制本身有效）
         function debugResetFaces(): string {
-            return stageWindow.debugResetFaces()
+            return stageLoader.item ? stageLoader.item.debugResetFaces() : "stage-disabled"
         }
     }
 
@@ -100,13 +101,19 @@ Scope {
         }
     }
 
-    StageSidebarWindow {
-        id: stageWindow
-        screen: ScreenLifecycle.activeScreen
-        // 读 ScreenLifecycle 而非窗口自身的 screen 属性——后者随 open 的
-        // 映射而变化，会构成 open 绑定环（旧 WARN 的根源）
-        open: StageModeService.enabled
+    // Lazy-load StageSidebarWindow only while Stage Manager is enabled.
+    Loader {
+        id: stageLoader
+        active: StageModeService.enabled
             && ScreenLifecycle.outputAvailable
             && ScreenLifecycle.activeScreen !== null
+        sourceComponent: Component {
+            StageSidebarWindow {
+                screen: ScreenLifecycle.activeScreen
+                open: StageModeService.enabled
+                    && ScreenLifecycle.outputAvailable
+                    && ScreenLifecycle.activeScreen !== null
+            }
+        }
     }
 }

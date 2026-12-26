@@ -193,8 +193,7 @@ PanelWindow {
                     BarDateStatus {
                         id: barDateStatus
                         anchors {
-                            left: barSystemMenu.right
-                            leftMargin: 8
+                            horizontalCenter: parent.horizontalCenter
                             verticalCenter: parent.verticalCenter
                         }
                     }
@@ -205,10 +204,10 @@ PanelWindow {
                     // fetches an application menu.
                     GlobalMenu {
                         id: barGlobalMenu
-                        anchors.left: barDateStatus.right
-                        anchors.leftMargin: 12
+                        anchors.left: barSystemMenu.right
+                        anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        maximumWidth: Math.max(0, barStatusArea.x - x - 18)
+                        maximumWidth: Math.max(0, barDateStatus.x - x - 18)
                     }
 
                     BarStatusArea {

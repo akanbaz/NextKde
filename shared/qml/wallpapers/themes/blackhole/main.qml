@@ -24,7 +24,7 @@ Item {
     property bool isDay: host ? host.isDay : true
     property bool weatherAvailable: host ? host.weatherAvailable : false
     property string temperature: host ? host.temperature : "--°"
-    property string city: host ? host.city : "大气光场"
+    property string city: host ? host.city : "Ambient Glow"
     readonly property bool rainy: (weatherCode >= 51 && weatherCode <= 67)
         || (weatherCode >= 80 && weatherCode <= 82) || weatherCode >= 95
     readonly property bool snowy: (weatherCode >= 71 && weatherCode <= 77)

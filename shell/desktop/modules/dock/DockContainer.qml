@@ -1196,9 +1196,9 @@ Item {
         // ── Shared music / weather / clock / temperature information slot ──
         DockInfoCarousel {
             id: horizontalInfoCarousel
-            cornerRadius: container.surfaceRadius
-            iconSize: container.iconSize
-            dockHeight: container.computedDockHeight
+            cornerRadius: container.surfaceRadius * 0.9
+            iconSize: Math.round(container.iconSize * 0.9)
+            dockHeight: Math.round(container.computedDockHeight * 0.9)
             widthUnits: container.infoUnits
             showClock: container.hasClock
             showTemperature: container.hasTemperature

@@ -607,7 +607,7 @@ function snapshot() {
 // debouncing frameGeometryChanged here made smart-hide wait until a window had
 // stopped moving before it could notice that the Dock boundary was crossed.
 const snapshotTimer = new QTimer();
-snapshotTimer.interval = 120;
+snapshotTimer.interval = 60;
 snapshotTimer.singleShot = true;
 snapshotTimer.timeout.connect(snapshot);
 
@@ -634,7 +634,7 @@ function publishSnapshotNow() {
 // signals do not restart the timer, and snapshot() always reads the latest
 // frameGeometry when the timer fires.
 const geometrySnapshotTimer = new QTimer();
-geometrySnapshotTimer.interval = 80;
+geometrySnapshotTimer.interval = 40;
 geometrySnapshotTimer.singleShot = true;
 let geometrySnapshotPending = false;
 geometrySnapshotTimer.timeout.connect(function() {
@@ -1063,7 +1063,7 @@ connectDesktopSignals();
 const commandTimer = new QTimer();
 // Commands are UI actions, so 50 ms keeps the Dock responsive while still
 // cutting idle D-Bus traffic in half versus the old 25 ms interval.
-commandTimer.interval = 50;
+commandTimer.interval = 16;
 commandTimer.singleShot = false;
 let commandPollInFlight = false;
 let commandPollWatchdog = 0;

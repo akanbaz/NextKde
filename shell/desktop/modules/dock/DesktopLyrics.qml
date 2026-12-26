@@ -15,19 +15,22 @@ Scope {
         model: ScreenLifecycle.usableScreens
 
         delegate: Component {
-            PanelWindow {
-                id: lyricWindow
-
+            Loader {
+                id: lyricLoader
                 required property var modelData
-                readonly property string currentLine: DockMprisService.desktopLyricsAllowed ? DockMprisService.currentLyric : ""
-                readonly property string nextLine: DockMprisService.desktopLyricsAllowed ? DockMprisService.nextLyric : ""
-
-                screen: modelData
-                visible: ScreenLifecycle.outputAvailable
+                active: ScreenLifecycle.outputAvailable
                     && DeskCenterConfigService.desktopLyricsActive
                     && (DockMprisService.desktopLyricsAllowed || DeskCenterConfigService.desktopLyricsEditing)
                     && modelData?.name === ScreenLifecycle.activeScreen?.name
-                    && (currentLine.length > 0 || DeskCenterConfigService.desktopLyricsEditing)
+                sourceComponent: Component {
+                    PanelWindow {
+                        id: lyricWindow
+
+                        readonly property string currentLine: DockMprisService.desktopLyricsAllowed ? DockMprisService.currentLyric : ""
+                        readonly property string nextLine: DockMprisService.desktopLyricsAllowed ? DockMprisService.nextLyric : ""
+
+                        screen: lyricLoader.modelData
+                        visible: currentLine.length > 0 || DeskCenterConfigService.desktopLyricsEditing
                 color: "transparent"
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.namespace: "kos-desktop-lyrics"
@@ -143,7 +146,7 @@ Scope {
                         color: "white"
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
-                        font { pixelSize: 20; weight: Font.DemiBold }
+                        font { pixelSize: 14; weight: Font.DemiBold }
                     }
 
                     KosLyricLine {
@@ -157,9 +160,11 @@ Scope {
                         color: Qt.rgba(1, 1, 1, 0.58)
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
-                        font.pixelSize: 13
+                        font.pixelSize: 9
                     }
                 }
+            }
+        }
             }
         }
     }

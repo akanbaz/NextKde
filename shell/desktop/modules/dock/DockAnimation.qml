@@ -86,12 +86,12 @@ QtObject {
     // controller; nothing is scattered into UI components. See
     // docs/DockArchitecture.md, "Visibility modes and auto-hide".
     // ═══════════════════════════════════════════════════════════
-    readonly property int   smartHideConflictDelay:   200   // GNOME-like stable-overlap debounce
+    readonly property int   smartHideConflictDelay:   60    // fast overlap debounce (was 200)
     readonly property int   smartHideModeSwitchGrace: 700   // persistent switch confirmation period
-    readonly property int   smartHideLeaveDelay:      900   // pointer/inhibitor-all-cleared leave
-    readonly property int   smartHideHoverShowDelay:   90   // handle hover reveal threshold
-    readonly property int   smartHideHideDuration:    180
-    readonly property int   smartHideRevealDuration:  180
+    readonly property int   smartHideLeaveDelay:      180   // pointer/inhibitor-all-cleared leave (was 900)
+    readonly property int   smartHideHoverShowDelay:   35   // handle hover reveal threshold (was 90)
+    readonly property int   smartHideHideDuration:    130
+    readonly property int   smartHideRevealDuration:  120
     readonly property var   smartHideHideEasing:      Easing.InCubic
     readonly property var   smartHideRevealEasing:    Easing.OutCubic
     readonly property int   smartHideBootWaitLimit:    450   // max wait for config+KWin snapshot

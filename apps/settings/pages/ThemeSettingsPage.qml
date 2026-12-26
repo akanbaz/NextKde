@@ -713,7 +713,7 @@ ColumnLayout {
             Controls.SettingIcon {
                 colors: themePage.colors
                 materialForm: themePage.materialForm
-                symbol: "文"
+                symbol: "Aa"
                 tint: "#0a84ff"
             }
             ColumnLayout {
@@ -742,14 +742,11 @@ ColumnLayout {
                 // 「跟随系统」是模式名，随界面语言翻译。
                 model: [
                     { id: "auto", label: I18n.tr("Follow system") },
-                    { id: "zh-CN", label: "简体中文" },
                     { id: "en", label: "English" }
                 ]
-                currentIndex: themePage.language === "auto" ? 0
-                    : themePage.language === "en" ? 2 : 1
+                currentIndex: themePage.language === "auto" ? 0 : 1
                 onSelectionChanged: function(index) {
-                    themePage.setLanguage(index === 0 ? "auto"
-                        : index === 2 ? "en" : "zh-CN")
+                    themePage.setLanguage(index === 0 ? "auto" : "en")
                 }
             }
         }

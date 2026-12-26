@@ -41,7 +41,7 @@ QtObject {
     })
 
     readonly property var _localeNames: ({
-        "en": "en_US",
+        "en": "en_GB",
         "zh-CN": "zh_CN"
     })
 
@@ -65,6 +65,6 @@ QtObject {
     }
 
     function qtLocale() {
-        return Qt.locale(_localeNames[language] || "zh_CN")
+        return Qt.locale(_localeNames[language] || "en_GB")
     }
 }

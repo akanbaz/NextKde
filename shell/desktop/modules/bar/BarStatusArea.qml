@@ -287,10 +287,8 @@ Item {
         }
         Item {
             id: cpuSlot
-            // In integrated mode the permanent Dock carousel temperature page
-            // is the single compact entry. The standalone top Bar keeps this
-            // summary and both views still consume MetricsService.
-            visible: !root.dockHosted
+            // Hidden per user preference to keep the standalone top bar clean.
+            visible: false
             width: visible ? cpuTemperature.implicitWidth : 0
             height: root.height
             CpuTemperature {

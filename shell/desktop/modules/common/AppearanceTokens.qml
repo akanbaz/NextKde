@@ -550,12 +550,12 @@ QtObject {
     }
 
     readonly property QtObject motion: QtObject {
-        readonly property int fastDuration: tokens.isWindows12 ? 120
-            : tokens.isMaterial ? 100 : 135
-        readonly property int normalDuration: tokens.isWindows12 ? 180
-            : tokens.isMaterial ? 220 : 200
-        readonly property int slowDuration: tokens.isWindows12 ? 260
-            : tokens.isMaterial ? 300 : 360
+        readonly property int fastDuration: tokens.isWindows12 ? 95
+            : tokens.isMaterial ? 90 : 90
+        readonly property int normalDuration: tokens.isWindows12 ? 140
+            : tokens.isMaterial ? 160 : 140
+        readonly property int slowDuration: tokens.isWindows12 ? 200
+            : tokens.isMaterial ? 220 : 220
         readonly property int standardEasing: tokens.isMaterial
             ? Easing.OutQuart : Easing.OutCubic
         readonly property bool springEnabled: tokens.isMacos
@@ -565,8 +565,8 @@ QtObject {
         readonly property bool drawsFormDecorations: tokens.isMacos
         // Anchored popups share Launchpad's entrance rhythm: a short cubic
         // settle from 0.96 scale with a directional fade/translation.
-        readonly property int popupOpenDuration: 150
-        readonly property int popupCloseDuration: 140
+        readonly property int popupOpenDuration: 105
+        readonly property int popupCloseDuration: 95
         readonly property real popupStartScale: 0.96
         readonly property real popupAnchorOffset: 20
     }

@@ -144,23 +144,23 @@ AnimatedPopupWindow {
         ColumnLayout {
             anchors {
                 fill: parent
-                leftMargin: 16
-                rightMargin: 16
-                topMargin: 12
-                bottomMargin: 12
+                leftMargin: 11
+                rightMargin: 11
+                topMargin: 8
+                bottomMargin: 8
             }
-            spacing: 6
+            spacing: 4
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: 6
 
                 GlassText {
                     text: popup.title
                     color: ThemeService.foregroundColor
                     font {
-                        family: "Noto Sans CJK SC"
-                        pixelSize: 14
+                        family: "sans-serif"
+                        pixelSize: 10
                         weight: Font.DemiBold
                     }
                 }
@@ -171,8 +171,8 @@ AnimatedPopupWindow {
                     color: ThemeService.foregroundColor
                     opacity: 0.62
                     font {
-                        family: "Noto Sans CJK SC"
-                        pixelSize: 11
+                        family: "sans-serif"
+                        pixelSize: 8
                         weight: Font.Medium
                     }
                 }
@@ -192,16 +192,16 @@ AnimatedPopupWindow {
                 delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 20
-                    spacing: 12
+                    Layout.preferredHeight: 14
+                    spacing: 8
 
                     GlassText {
                         text: modelData.label
                         color: ThemeService.foregroundColor
                         opacity: 0.62
                         font {
-                            family: "Noto Sans CJK SC"
-                            pixelSize: 12
+                            family: "sans-serif"
+                            pixelSize: 8
                             weight: Font.Medium
                         }
                     }
@@ -210,8 +210,8 @@ AnimatedPopupWindow {
                         text: modelData.value
                         color: ThemeService.foregroundColor
                         font {
-                            family: "Noto Sans CJK SC"
-                            pixelSize: 13
+                            family: "sans-serif"
+                            pixelSize: 9
                             weight: Font.DemiBold
                         }
                     }

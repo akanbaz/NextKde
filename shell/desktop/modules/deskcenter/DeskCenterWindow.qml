@@ -42,6 +42,20 @@ PanelWindow {
     implicitWidth: screen?.width ?? 1920
     implicitHeight: screen?.height ?? 1080
 
+    // Let pointer events pass straight through to Plasma's desktop widgets
+    // (e.g. Mocha right-rail buttons) everywhere outside the left icon strip.
+    mask: (root.editMode || root.widgetLibraryOpen)
+        ? null : leftIconInputRegion
+
+    Region {
+        id: leftIconInputRegion
+        x: 0
+        y: 0
+        width: root.placements.length > 0 ? root.width : Math.min(200, root.width)
+        height: root.placements.length > 0 ? root.height
+            : (desktopFileGrid.screenEntries.length > 0 ? root.height : 0)
+    }
+
     // Coordinates shared with the separate Top-layer foreground surface.
     Item {
         id: desktopCoordinates
@@ -578,10 +592,11 @@ PanelWindow {
             startColor: modelData.id === "weather" ? root.weatherTheme.primary : modelData.startColor
             endColor: modelData.id === "weather" ? root.weatherTheme.secondary : modelData.endColor
             showSurface: modelData.surface
-            x: root.leftInset + (placement?.column ?? 0) * (root.cellSize + root.gap)
-            y: root.topInset + (placement?.row ?? 0) * (root.cellSize + root.gap)
-            width: root.spanSize(placement?.columns ?? 1)
-            height: root.spanSize(placement?.rows ?? 1)
+            readonly property real _dpr: Math.max(1, root.screen?.devicePixelRatio ?? 1)
+            x: Math.round((root.leftInset + (placement?.column ?? 0) * (root.cellSize + root.gap)) * _dpr) / _dpr
+            y: Math.round((root.topInset + (placement?.row ?? 0) * (root.cellSize + root.gap)) * _dpr) / _dpr
+            width: Math.round(root.spanSize(placement?.columns ?? 1) * _dpr) / _dpr
+            height: Math.round(root.spanSize(placement?.rows ?? 1) * _dpr) / _dpr
             Behavior on x { NumberAnimation { duration: AppearanceTokens.motion.normalDuration; easing.type: AppearanceTokens.motion.standardEasing } }
             Behavior on y { NumberAnimation { duration: AppearanceTokens.motion.normalDuration; easing.type: AppearanceTokens.motion.standardEasing } }
             Behavior on width { NumberAnimation { duration: AppearanceTokens.motion.normalDuration; easing.type: AppearanceTokens.motion.standardEasing } }
@@ -2737,7 +2752,7 @@ PanelWindow {
 
         function gridPositionForIndex(index) {
             return {
-                x: (columnCount - 1 - Math.floor(index / rowCount)) * itemWidth,
+                x: Math.floor(index / rowCount) * itemWidth,
                 y: (index % rowCount) * itemHeight
             }
         }
@@ -2802,7 +2817,7 @@ PanelWindow {
             const previousPositions = ({})
             for (let index = 0; index < next.length; ++index) {
                 previousPositions[next[index].path] = ({
-                    x: (columnCount - 1 - Math.floor(index / rowCount)) * itemWidth,
+                    x: Math.floor(index / rowCount) * itemWidth,
                     y: (index % rowCount) * itemHeight
                 })
             }
@@ -2815,7 +2830,7 @@ PanelWindow {
                 return candidate.path === path
             })
             previousPositions[path] = ({
-                x: (columnCount - 1 - Math.floor(sourceNewIndex / rowCount)) * itemWidth,
+                x: Math.floor(sourceNewIndex / rowCount) * itemWidth,
                 y: (sourceNewIndex % rowCount) * itemHeight
             })
             if (!wasPreviewed) {
@@ -3046,9 +3061,9 @@ PanelWindow {
             const next = additive ? selectionBase.slice() : []
             for (let index = 0; index < orderedEntries.length; ++index) {
                 const entry = orderedEntries[index]
-                const column = columnCount - 1 - Math.floor(index / rowCount)
+                const column = Math.floor(index / rowCount)
                 const row = index % rowCount
-                if (column < 0)
+                if (column >= columnCount)
                     continue
                 const itemX = column * itemWidth
                 const itemY = row * itemHeight
@@ -3357,7 +3372,7 @@ PanelWindow {
         function indexAt(pointX, pointY) {
             const column = Math.max(0, Math.min(columnCount - 1, Math.floor(pointX / itemWidth)))
             const row = Math.max(0, Math.min(rowCount - 1, Math.floor(pointY / itemHeight)))
-            const index = (columnCount - 1 - column) * rowCount + row
+            const index = column * rowCount + row
             return Math.max(0, Math.min(orderedEntries.length - 1, index))
         }
 
@@ -4149,8 +4164,7 @@ PanelWindow {
         Rectangle {
             id: reorderInsertionMarker
             readonly property int markerColumn: desktopFileGrid.reorderInsertionIndex < 0 ? 0
-                : desktopFileGrid.columnCount - 1
-                    - Math.floor(desktopFileGrid.reorderInsertionIndex / desktopFileGrid.rowCount)
+                : Math.floor(desktopFileGrid.reorderInsertionIndex / desktopFileGrid.rowCount)
             readonly property int markerRow: desktopFileGrid.reorderInsertionIndex < 0 ? 0
                 : desktopFileGrid.reorderInsertionIndex % desktopFileGrid.rowCount
             x: markerColumn * desktopFileGrid.itemWidth + 7

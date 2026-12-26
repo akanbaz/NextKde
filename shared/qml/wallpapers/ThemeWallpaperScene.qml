@@ -20,7 +20,7 @@ Item {
     property bool isDay: true
     property bool weatherAvailable: false
     property string temperature: "--°"
-    property string city: "大气光场"
+    property string city: "Ambient Glow"
     signal frameReady()
     clip: true
 

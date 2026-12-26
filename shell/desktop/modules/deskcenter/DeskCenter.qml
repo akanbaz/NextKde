@@ -21,41 +21,61 @@ Scope {
 
                 // Keep this surface mapped before the widget surface. Both use
                 // the Bottom layer so Plasma cannot cover the wallpaper.
-                SpatialWallpaperWindow {
-                    id: wallpaperWindow
-                    screen: outputScope.modelData
-                    visible: ScreenLifecycle.outputAvailable
+                Loader {
+                    id: wallpaperLoader
+                    active: ScreenLifecycle.outputAvailable
                         && (WallpaperPreviewService.active || WallpaperService.takeoverEnabled || SpatialWallpaperService.ready)
-                    pointerX: WallpaperPreviewService.active
-                        ? previewWindow.depthPointerX : widgetWindow.depthPointerX
-                    pointerY: WallpaperPreviewService.active
-                        ? previewWindow.depthPointerY : widgetWindow.depthPointerY
+                    sourceComponent: Component {
+                        SpatialWallpaperWindow {
+                            screen: outputScope.modelData
+                            visible: wallpaperLoader.active
+                            pointerX: WallpaperPreviewService.active
+                                ? (previewLoader.item?.depthPointerX ?? 0) : widgetWindow.depthPointerX
+                            pointerY: WallpaperPreviewService.active
+                                ? (previewLoader.item?.depthPointerY ?? 0) : widgetWindow.depthPointerY
+                        }
+                    }
                 }
 
                 DeskCenterWindow {
                     id: widgetWindow
                     screen: outputScope.modelData
                     visible: ScreenLifecycle.outputAvailable
-                    spatialWallpaperActive: wallpaperWindow.active
+                    spatialWallpaperActive: wallpaperLoader.item?.active ?? false
                 }
 
-                ThemeForegroundWindow {
-                    screen: outputScope.modelData
+                Loader {
+                    active: ScreenLifecycle.outputAvailable && ThemeWallpaperService.active
+                    sourceComponent: Component {
+                        ThemeForegroundWindow {
+                            screen: outputScope.modelData
+                        }
+                    }
                 }
 
                 // Map after the ordinary desktop surfaces so the transient
                 // scene covers every QML surface on this output.
-                SpatialPreparationWindow {
-                    screen: outputScope.modelData
-                    visible: ScreenLifecycle.outputAvailable && !WallpaperPreviewService.active
+                Loader {
+                    active: ScreenLifecycle.outputAvailable && !WallpaperPreviewService.active
                         && outputScope.modelData === ScreenLifecycle.activeScreen
                         && (SpatialWallpaperService.preparationRequested || SpatialWallpaperService.errorMessage.length > 0)
+                    sourceComponent: Component {
+                        SpatialPreparationWindow {
+                            screen: outputScope.modelData
+                            visible: true
+                        }
+                    }
                 }
 
-                WallpaperPreviewBar {
-                    id: previewWindow
-                    screen: outputScope.modelData
-                    visible: ScreenLifecycle.outputAvailable && WallpaperPreviewService.active
+                Loader {
+                    id: previewLoader
+                    active: ScreenLifecycle.outputAvailable && WallpaperPreviewService.active
+                    sourceComponent: Component {
+                        WallpaperPreviewBar {
+                            screen: outputScope.modelData
+                            visible: true
+                        }
+                    }
                 }
             }
         }
