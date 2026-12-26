@@ -10,10 +10,11 @@ KosFloatPanel {
     signal cancelRequested()
     signal confirmRequested()
     modal: true
-    backdropMode: "none"
-    dismissOnBackdrop: false
+    backdropMode: "dim"
+    backdropOpacity: 0.45
+    dismissOnBackdrop: true
     contentPadding: 0
-    radius: AppearanceTokens.surface.pick(AppearanceTokens.shape.extraLarge, 24)
+    radius: AppearanceTokens.surface.pick(AppearanceTokens.shape.extraLarge, 22)
     onBackdropClicked: sessionConfirm.cancelRequested()
 
     Item {
@@ -29,28 +30,19 @@ KosFloatPanel {
                 topMargin: 20
                 horizontalCenter: parent.horizontalCenter
             }
-            color: Qt.rgba(sessionConfirm.contentForegroundColor.r,
-                sessionConfirm.contentForegroundColor.g,
-                sessionConfirm.contentForegroundColor.b, 0.08)
+            color: Qt.rgba(0.953, 0.545, 0.659, 0.14)
             border.width: 1
-            border.color: Qt.rgba(sessionConfirm.contentForegroundColor.r,
-                sessionConfirm.contentForegroundColor.g,
-                sessionConfirm.contentForegroundColor.b, 0.34)
+            border.color: Qt.rgba(0.953, 0.545, 0.659, 0.45)
 
             BundledIcon {
-
-                // Same readability edge the bar text carries (Text.Outline).
-
-                outlined: AppearanceTokens.isDarkTheme
-
-                outlineColor: Qt.rgba(0, 0, 0, 0.40)
+                outlined: false
                 anchors.centerIn: parent
                 width: 26
                 height: 26
                 name: BundledIcons.roleName(sessionConfirm.actionLabel === "poweroff"
                     ? "powerOff"
                     : (sessionConfirm.actionLabel === "reboot" ? "reboot" : "logout"))
-                color: sessionConfirm.contentForegroundColor
+                color: "#f38ba8"
             }
         }
 
@@ -111,24 +103,23 @@ KosFloatPanel {
             }
 
             Rectangle {
-                width: 104
-                height: 32
+                width: 108
+                height: 34
                 radius: height / 2
-                // Same face as the neutral button, red label only.
-                color: sessionConfirm.contentControlFill
+                color: executeConfirmMouse.containsMouse
+                    ? "#f38ba8" : Qt.rgba(0.953, 0.545, 0.659, 0.22)
+                border.width: 1
+                border.color: Qt.rgba(0.953, 0.545, 0.659, 0.65)
+                Behavior on color { ColorAnimation { duration: 120 } }
 
                 Text {
                     anchors.centerIn: parent
                     text: sessionConfirm.actionLabel === "poweroff" ? I18n.tr("Power Off")
                         : (sessionConfirm.actionLabel === "reboot" ? I18n.tr("Restart") : I18n.tr("Log Out"))
-                    color: "#ff3b30"
-                    font { pixelSize: 13; weight: Font.Medium; family: "sans-serif" }
+                    color: executeConfirmMouse.containsMouse ? "#11111b" : "#f38ba8"
+                    font { pixelSize: 13; weight: Font.DemiBold; family: "sans-serif" }
                 }
 
-                ControlCenterSelection {
-                    pointer: executeConfirmMouse
-                    cornerRadius: 9
-                }
                 MouseArea {
                     id: executeConfirmMouse
                     objectName: "executeConfirmMouse"

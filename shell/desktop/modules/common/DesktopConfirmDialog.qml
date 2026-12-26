@@ -19,7 +19,8 @@ KosFloatPanel {
     signal accepted()
     signal rejected()
     modal: true
-    backdropMode: "none"
+    backdropMode: "dim"
+    backdropOpacity: 0.45
     dismissOnBackdrop: true
     contentPadding: 0
     materialTone: "auto"
@@ -147,22 +148,28 @@ KosFloatPanel {
                         width: (parent.width - parent.spacing) / 2
                         height: 34
                         radius: height / 2
-                        // Same face as the neutral button; only the label carries
-                        // the destructive colour, so the pair reads as one row of
-                        // buttons instead of a grey block beside a red one.
-                        color: popup.contentControlFill
+                        color: popup.destructive
+                            ? (confirmMouse.containsMouse ? "#f38ba8" : Qt.rgba(0.953, 0.545, 0.659, 0.22))
+                            : popup.contentControlFill
+                        border.width: popup.destructive ? 1 : 0
+                        border.color: Qt.rgba(0.953, 0.545, 0.659, 0.65)
+                        Behavior on color { ColorAnimation { duration: 120 } }
 
                         Text {
                             anchors.centerIn: parent
                             text: popup.confirmBusy ? I18n.tr("Working…") : popup.confirmText
                             color: popup.confirmBusy
-                                ? Qt.rgba(1.0, 0.23, 0.19, 0.55)
-                                : popup.destructive ? "#ff3b30" : popup.contentForegroundColor
+                                ? Qt.rgba(0.953, 0.545, 0.659, 0.55)
+                                : popup.destructive
+                                    ? (confirmMouse.containsMouse ? "#11111b" : "#f38ba8")
+                                    : popup.contentForegroundColor
                             font { pixelSize: 13; weight: Font.DemiBold }
                         }
 
                         MouseArea {
+                            id: confirmMouse
                             anchors.fill: parent
+                            hoverEnabled: true
                             enabled: popup.confirmEnabled
                             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                             onClicked: {

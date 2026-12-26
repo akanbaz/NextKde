@@ -62,34 +62,27 @@ Scope {
     property string materialTone: "auto" // "auto" | "light" | "dark"
     // Shared important-dialog material: neutral graphite in dark appearance,
     // warm pearl in light appearance. Individual dialogs may still override.
-    property string fixedScrimTone: finalGlassIsDark ? "graphite" : "pearl"
-    // One value for both appearances. Not fully opaque: the glass underneath is
-    // part of the material, so the desktop reads through as a hint.
-    property real fixedScrimOpacity: 0.8
-    // The blur strength this panel asks the compositor for, published per shape
-    // through protocol v4 set_blur instead of following the global kwinrc
-    // BlurStrength -- a dialog wants less blur than the desktop surfaces do.
-    property real blurStrength: 0.3
+    property string fixedScrimTone: ""
+    property real fixedScrimOpacity: 0.84
+    property real blurStrength: 0.85
     readonly property bool finalGlassIsDark: materialTone === "dark" ? true
         : materialTone === "light" ? false
         : AppearanceTokens.resolvedAppearanceIsDark
-    property color baseColor: AppearanceTokens.surface.pick(AppearanceTokens.colors.surfaceContainer, (finalGlassIsDark ? "black" : "white"))
+    property color baseColor: AppearanceTokens.surface.pick(AppearanceTokens.colors.surfaceContainer, (finalGlassIsDark ? "#1e1e2e" : "white"))
     property real surfaceOpacity: AppearanceTokens.surface.pick(AppearanceTokens.glass.materialOpacity, 1.0)
     property color ambientPrimary: WallpaperColorSource.primary
     property color ambientSecondary: WallpaperColorSource.secondary
-    property real ambientStrength: 0.30 * AppearanceTokens.glass.ambientMultiplier
-    // Content follows the requested final glass tone, not the generic glass
-    // surface's legacy "always white" foreground policy.
+    property real ambientStrength: 0.22 * AppearanceTokens.glass.ambientMultiplier
     readonly property color contentForegroundColor: finalGlassIsDark
-        ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0.075, 0.07, 0.09, 0.96)
+        ? "#cdd6f4" : Qt.rgba(0.075, 0.07, 0.09, 0.96)
     readonly property color contentSecondaryColor: finalGlassIsDark
-        ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0.075, 0.07, 0.09, 0.70)
+        ? "#a6adc8" : Qt.rgba(0.075, 0.07, 0.09, 0.70)
     readonly property color contentTertiaryColor: finalGlassIsDark
-        ? Qt.rgba(1, 1, 1, 0.54) : Qt.rgba(0.075, 0.07, 0.09, 0.52)
+        ? "#7f849c" : Qt.rgba(0.075, 0.07, 0.09, 0.52)
     readonly property color contentControlFill: finalGlassIsDark
-        ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.075)
+        ? Qt.rgba(0.192, 0.196, 0.267, 0.85) : Qt.rgba(0, 0, 0, 0.075)
     readonly property color contentControlBorder: finalGlassIsDark
-        ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+        ? Qt.rgba(0.796, 0.651, 0.969, 0.24) : Qt.rgba(0, 0, 0, 0.14)
     property bool animateOnShow: AppearanceTokens.motion.popupAnimatesOnShow
     property real startScale: AppearanceTokens.motion.popupStartScale
     property real anchorOffset: AppearanceTokens.motion.popupAnchorOffset
