@@ -2226,7 +2226,9 @@ PanelWindow {
                     // Compact Catppuccin Mocha power action bar (Lock, Sleep, Log Out, Restart, Shut Down).
                     Rectangle {
                         id: launcherPowerPill
-                        visible: !root.openFolder
+                        visible: !root.openFolder && popupMotion.requestedOpen
+                        opacity: popupMotion.glassOpacity
+                        enabled: popupMotion.interactive
                         z: 20
                         anchors {
                             right: parent.right
@@ -2277,7 +2279,7 @@ PanelWindow {
 
                                     // Crisp hover label right below the button
                                     Rectangle {
-                                        visible: pMouse.containsMouse
+                                        visible: pMouse.containsMouse && popupMotion.interactive
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         anchors.top: parent.bottom
                                         anchors.topMargin: 8
