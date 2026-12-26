@@ -94,8 +94,8 @@ Item {
     // `advanceWidth()` is a method and would not re-measure on its own.
     readonly property real labelColumnWidth: {
         const _font = rateMetrics.font
-        return Math.ceil(Math.max(rateMetrics.advanceWidth(I18n.tr("Down")),
-            rateMetrics.advanceWidth(I18n.tr("Up")))) + 1
+        return Math.ceil(Math.max(rateMetrics.advanceWidth("↓"),
+            rateMetrics.advanceWidth("↑"))) + 1
     }
     readonly property real numberColumnWidth: {
         const _font = rateMetrics.font
@@ -115,8 +115,7 @@ Item {
     // Gap between the three columns of a row.
     readonly property int columnGap: 3
 
-    implicitWidth: directionGlyph.width + trafficContent.spacing
-        + labelColumnWidth + columnGap + numberColumnWidth
+    implicitWidth: labelColumnWidth + columnGap + numberColumnWidth
         + columnGap + unitColumnWidth
     implicitHeight: 22
     width: implicitWidth
@@ -126,14 +125,13 @@ Item {
     Row {
         id: trafficContent
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 3
+        spacing: 0
 
-        // Draw arrows ourselves so their white foreground is as dependable as
-        // NetworkStatus on transparent glass, independent of icon themes.
         Canvas {
             id: directionGlyph
-            width: 13
-            height: 18
+            visible: false
+            width: 0
+            height: 0
             // glyphInk lives on the root item, so the change signal is
             // reconnected here instead of as a Canvas-scoped handler.
             Connections {
@@ -177,12 +175,12 @@ Item {
         Column {
             spacing: -1
             RateRow {
-                directionLabel: I18n.tr("Down")
+                directionLabel: "↓"
                 formattedRate: NetworkService.formatRate(
                     NetworkService.downloadBytesPerSecond)
             }
             RateRow {
-                directionLabel: I18n.tr("Up")
+                directionLabel: "↑"
                 formattedRate: NetworkService.formatRate(
                     NetworkService.uploadBytesPerSecond)
             }
