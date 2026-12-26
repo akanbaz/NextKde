@@ -157,6 +157,10 @@ QtObject {
         scheduleSave()
     }
 
+    function toggleCollected(key) {
+        svc.setCollected(key, !svc.isCollected(key))
+    }
+
     property Timer _saveTimer: Timer {
         interval: 500
         repeat: false

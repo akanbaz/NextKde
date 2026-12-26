@@ -304,6 +304,7 @@ Item {
     onCollectionExpandedChanged: if (collectionExpanded) collectionOpenedAt = Date.now()
 
     function closeCollectionOutside(x, y) {
+        if (Date.now() - root.collectionOpenedAt < 250) return
         const point = root.mapFromItem(null, x, y)
         const togglePoint = collectionToggle.mapFromItem(null, x, y)
         if (!root.contains(point) && !collectionToggle.contains(togglePoint)) root.closeCollection()
@@ -328,7 +329,7 @@ Item {
         function onGlobalPointerPressed(x, y, button, timestamp) {
             // KWin omits presses on popup surfaces. Ignore the entry's own
             // delayed opening press, which belongs to the older timestamp.
-            if (Number(timestamp) > root.collectionOpenedAt + 80) root.closeCollection()
+            if (Number(timestamp) > root.collectionOpenedAt + 250) root.closeCollection()
         }
     }
     Connections {
@@ -429,8 +430,8 @@ Item {
                 shown: toggleMouse.containsMouse && !root.collectionExpanded && root.draggedKey === ""
                 primaryText: root.collectionExpanded ? I18n.tr("Collapse collected icons") : I18n.tr("Show collected icons")
                 secondaryText: root.collectedKeys.length === 0
-                    ? I18n.tr("Alt-drag to reorder, collect or keep visible")
-                    : I18n.tr("Click to open collection · Alt-drag to reorder")
+                    ? I18n.tr("Click to manage bar & tray icons")
+                    : I18n.tr("Click to open drawer & manage icons")
             }
         }
 

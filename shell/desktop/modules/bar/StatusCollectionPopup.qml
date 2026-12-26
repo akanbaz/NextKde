@@ -19,8 +19,18 @@ AnimatedPopupWindow {
         (targetScreen?.height ?? 900) - 120)
     readonly property alias grid: collectionGrid
     requestedOpen: coordinator.collectionExpanded
+    readonly property var movableKeys: (coordinator.orderedKeys || [])
+        .filter(k => k && k !== "cell:controlcenter" && k.indexOf("tray:#") !== 0)
+    readonly property int managerHeight: movableKeys.length > 0 ? managerBlock.implicitHeight + 18 : 32
+    function shortLabel(key) {
+        let s = String(key || "")
+        if (s.indexOf("tray:") === 0) s = s.slice(5)
+        else if (s.indexOf("cell:") === 0) s = s.slice(5)
+        s = s.replace(/#\d+$/, "").replace(/_status_icon_\d+$/i, "").replace(/_/g, " ")
+        return s.length > 16 ? s.slice(0, 15) + "…" : (s.charAt(0).toUpperCase() + s.slice(1))
+    }
     implicitWidth: 300
-    implicitHeight: layoutMetrics.height
+    implicitHeight: layoutMetrics.padding * 2 + layoutMetrics.viewportHeight + managerHeight
     color: "transparent"
     // Native DnD owns its pointer grab; opening the destination must not
     // acquire keyboard focus or scale the drop coordinates beneath it.
@@ -80,7 +90,7 @@ AnimatedPopupWindow {
         Text {
             anchors.fill: parent
             visible: popup.coordinator.previewCollectionKeys.length === 0
-            text: I18n.tr("Drag icons here to collect")
+            text: I18n.tr("No icons in drawer yet")
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             color: ThemeService.foregroundColor
@@ -98,16 +108,65 @@ AnimatedPopupWindow {
         }
         onContentYChanged: popup.coordinator.refreshCollectionDrop()
     }
-    Text {
+    Column {
+        id: managerBlock
         x: 12
-        y: viewport.y + viewport.height + 8
+        y: viewport.y + viewport.height + 6
         width: popup.width - 24
-        text: I18n.tr("Alt-drag to reorder, collect or keep visible")
-        wrapMode: Text.WordWrap
-        horizontalAlignment: Text.AlignHCenter
-        color: ThemeService.foregroundColor
-        opacity: 0.6
-        font.pixelSize: 10
+        spacing: 6
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: ThemeService.foregroundColor
+            opacity: 0.12
+        }
+
+        Text {
+            width: parent.width
+            text: I18n.tr("Click to hide in drawer / show on bar")
+            horizontalAlignment: Text.AlignHCenter
+            color: ThemeService.foregroundColor
+            opacity: 0.62
+            font.pixelSize: 10
+        }
+
+        Flow {
+            width: parent.width
+            spacing: 5
+            Repeater {
+                model: popup.movableKeys
+                delegate: Rectangle {
+                    required property string modelData
+                    readonly property bool collected: SysTrayOrderService.isCollected(modelData)
+                    width: chipLabel.implicitWidth + 16
+                    height: 22
+                    radius: 11
+                    color: collected
+                        ? Qt.rgba(0.796, 0.651, 0.969, chipMouse.containsMouse ? 0.34 : 0.24)
+                        : Qt.rgba(1, 1, 1, chipMouse.containsMouse ? 0.16 : 0.08)
+                    border.width: 1
+                    border.color: collected
+                        ? Qt.rgba(0.796, 0.651, 0.969, 0.72)
+                        : Qt.rgba(1, 1, 1, 0.14)
+                    Text {
+                        id: chipLabel
+                        anchors.centerIn: parent
+                        text: (parent.collected ? "‹ " : "› ") + popup.shortLabel(parent.modelData)
+                        color: ThemeService.foregroundColor
+                        font.pixelSize: 10
+                        font.weight: parent.collected ? Font.DemiBold : Font.Normal
+                    }
+                    MouseArea {
+                        id: chipMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: SysTrayOrderService.toggleCollected(parent.modelData)
+                    }
+                }
+            }
+        }
     }
     StatusCollectionDropArea {
         id: popupDropArea
