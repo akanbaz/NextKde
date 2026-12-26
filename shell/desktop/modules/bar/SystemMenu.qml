@@ -28,21 +28,13 @@ Item {
 
     function openMenu() {
         const aboutId = installedId(["org.kde.kinfocenter.desktop", "kinfocenter.desktop"])
-        const storeId = installedId(["org.kde.discover.desktop"])
         const sessionReady = !ControlCenterService.sessionActionInProgress
-        const missing = " " + I18n.tr("(Not installed)")
-        const unsupported = " " + I18n.tr("(Not supported yet)")
-        menu.setItems([
-            { label: I18n.tr("About This Computer") + (aboutId ? "" : missing),
-              cmd: "launch", desktopId: aboutId, enabled: aboutId.length > 0 },
-            { separator: true },
+        const items = []
+        if (aboutId.length > 0)
+            items.push({ label: I18n.tr("About This Computer"),
+                cmd: "launch", desktopId: aboutId, enabled: true })
+        items.push(
             { label: I18n.tr("System Settings…"), cmd: "settings" },
-            { label: I18n.tr("App Store…") + (storeId ? "" : missing),
-              cmd: "launch", desktopId: storeId, enabled: storeId.length > 0 },
-            { separator: true },
-            { label: I18n.tr("Recent Items") + unsupported, enabled: false },
-            { separator: true },
-            { label: I18n.tr("Force Quit…") + unsupported, enabled: false },
             { separator: true },
             { label: I18n.tr("Sleep"), cmd: "suspend",
               enabled: sessionReady && ControlCenterService.canSuspend },
@@ -52,7 +44,8 @@ Item {
             { label: I18n.tr("Lock Screen"), cmd: "lock", enabled: sessionReady },
             { label: I18n.tr("Log Out %1…").replace("%1", ControlCenterService.currentUserName),
               cmd: "logout", enabled: sessionReady }
-        ])
+        )
+        menu.setItems(items)
         menu.show()
     }
 
@@ -88,10 +81,10 @@ Item {
     ContextMenu {
         id: menu
         anchorItem: root
-        implicitWidth: 300
-        scrimLevel: AppearanceTokens.bar.popupScrimLevel
+        implicitWidth: 220
+        scrimLevel: "readable"
         blurOverrideEnabled: true
-        blurStrength: Math.min(1, AppearanceConfigService.effectiveDockBlur + 0.2)
+        blurStrength: 0.72
         position: "bottom"
         centerBelowAnchor: false
         centerBelowOffset: root.height
