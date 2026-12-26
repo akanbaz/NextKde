@@ -57,7 +57,7 @@ Item {
         Text {
             text: root.label
             color: ThemeService.foregroundColor
-            font { family: "Noto Sans CJK SC"; pixelSize: 13; weight: Font.DemiBold }
+            font { family: "sans-serif"; pixelSize: 13; weight: Font.DemiBold }
         }
         Text {
             width: parent.width

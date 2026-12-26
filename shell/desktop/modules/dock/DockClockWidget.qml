@@ -76,7 +76,7 @@ Item {
                 color: ThemeService.foregroundColor
                 opacity: 0.72
                 font {
-                    family: "Noto Sans CJK SC"
+                    family: "sans-serif"
                     pixelSize: Math.max(8, Math.round(widget.iconSize * 0.18))
                     weight: Font.Medium
                 }
@@ -244,7 +244,7 @@ Item {
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 7
                 font {
-                    family: "Noto Sans CJK SC"
+                    family: "sans-serif"
                     pixelSize: Math.max(9, Math.round(widget.iconSize * 0.21))
                     weight: Font.Medium
                 }
@@ -301,7 +301,7 @@ Item {
             opacity: 0.68
             anchors.verticalCenter: parent.verticalCenter
             font {
-                family: "Noto Sans CJK SC"
+                family: "sans-serif"
                 pixelSize: Math.max(6, Math.round(widget.iconSize * 0.28))
                 weight: Font.Medium
             }

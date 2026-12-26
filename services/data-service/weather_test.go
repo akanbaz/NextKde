@@ -23,7 +23,7 @@ func TestNormalizeWeatherStateMigratesLegacyEmptyState(t *testing.T) {
 	if state.Units != weatherUnitsMetric {
 		t.Fatalf("units = %q", state.Units)
 	}
-	if state.Location.Name != "长沙" || len(state.Locations) != 1 {
+	if state.Location.Name != "Halifax" || len(state.Locations) != 1 {
 		t.Fatalf("unexpected default location: %#v", state)
 	}
 	if state.Status != weatherStatusIdle {
@@ -39,8 +39,8 @@ func TestOpenMeteoForecastFetchesAirQuality(t *testing.T) {
 				if request.URL.Query().Get("current") != "us_aqi" {
 					t.Errorf("air quality current = %q", request.URL.Query().Get("current"))
 				}
-				if request.URL.Query().Get("latitude") != "28.228200" ||
-					request.URL.Query().Get("longitude") != "112.938800" {
+				if request.URL.Query().Get("latitude") != "53.724800" ||
+					request.URL.Query().Get("longitude") != "-1.861300" {
 					t.Errorf("unexpected coordinates: %q / %q",
 						request.URL.Query().Get("latitude"), request.URL.Query().Get("longitude"))
 				}

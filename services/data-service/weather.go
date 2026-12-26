@@ -163,14 +163,14 @@ type OpenMeteoProvider struct {
 
 func defaultWeatherState() WeatherState {
 	location := WeatherLocation{
-		ID:          "legacy:changsha",
-		Name:        "长沙",
-		Admin1:      "湖南",
-		Country:     "中国",
-		CountryCode: "CN",
-		Latitude:    28.2282,
-		Longitude:   112.9388,
-		Timezone:    "Asia/Shanghai",
+		ID:          "open-meteo:2647632",
+		Name:        "Halifax",
+		Admin1:      "England",
+		Country:     "United Kingdom",
+		CountryCode: "GB",
+		Latitude:    53.7248,
+		Longitude:   -1.8613,
+		Timezone:    "Europe/London",
 	}
 	return WeatherState{
 		SchemaVersion: weatherSchemaVersion,
