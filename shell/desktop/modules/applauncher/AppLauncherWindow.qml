@@ -2305,7 +2305,7 @@ PanelWindow {
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
                                             const act = modelData.action
-                                            AppLauncherService.close()
+                                            AppLauncherService.hide()
                                             Qt.callLater(function() {
                                                 if (act === "lock")
                                                     ControlCenterService.lockSession()
