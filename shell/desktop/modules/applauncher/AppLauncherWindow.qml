@@ -2231,10 +2231,8 @@ PanelWindow {
                         anchors {
                             right: parent.right
                             rightMargin: root.isFullscreenMode ? Math.max(28, Math.round(parent.width * 0.04)) : 18
-                            bottom: parent.bottom
-                            bottomMargin: root.isFullscreenMode
-                                ? Math.max(Math.max(26, Math.round(parent.height * 0.055)), appGrid.fullscreenBottomClearance - 8)
-                                : 14
+                            top: parent.top
+                            topMargin: root.isFullscreenMode ? 52 : 12
                         }
                         height: 36
                         width: powerRow.implicitWidth + 14
@@ -2277,12 +2275,12 @@ PanelWindow {
                                         outlined: false
                                     }
 
-                                    // Crisp hover label right above the button
+                                    // Crisp hover label right below the button
                                     Rectangle {
                                         visible: pMouse.containsMouse
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        anchors.bottom: parent.top
-                                        anchors.bottomMargin: 8
+                                        anchors.top: parent.bottom
+                                        anchors.topMargin: 8
                                         width: tipLabel.implicitWidth + 12
                                         height: 20
                                         radius: 6
