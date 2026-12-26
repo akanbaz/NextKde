@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import "../../../shared/qml/i18n"
+import qs.desktop.modules.bar
 import qs.desktop.modules.common
 import qs.desktop.modules.dock
 import "../../../Kos/Ui"
@@ -2216,6 +2217,104 @@ PanelWindow {
                                         anchors.margins: -5
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: root.gotoFullscreenPage(index)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Compact Catppuccin Mocha power action bar (Lock, Sleep, Log Out, Restart, Shut Down).
+                    Rectangle {
+                        id: launcherPowerPill
+                        visible: !root.openFolder
+                        z: 20
+                        anchors {
+                            right: parent.right
+                            rightMargin: root.isFullscreenMode ? Math.max(28, Math.round(parent.width * 0.04)) : 18
+                            bottom: parent.bottom
+                            bottomMargin: root.isFullscreenMode
+                                ? Math.max(Math.max(26, Math.round(parent.height * 0.055)), appGrid.fullscreenBottomClearance - 8)
+                                : 14
+                        }
+                        height: 36
+                        width: powerRow.implicitWidth + 14
+                        radius: height / 2
+                        color: Qt.rgba(0.118, 0.118, 0.180, 0.78)
+                        border.width: 1
+                        border.color: Qt.rgba(0.796, 0.651, 0.969, 0.28)
+
+                        Row {
+                            id: powerRow
+                            anchors.centerIn: parent
+                            spacing: 4
+
+                            Repeater {
+                                model: [
+                                    { icon: "lock", label: I18n.tr("Lock"), action: "lock", danger: false },
+                                    { icon: "suspend", label: I18n.tr("Sleep"), action: "suspend", danger: false },
+                                    { icon: "logout", label: I18n.tr("Log Out"), action: "logout", danger: false },
+                                    { icon: "reboot", label: I18n.tr("Restart"), action: "reboot", danger: false },
+                                    { icon: "powerOff", label: I18n.tr("Shut Down"), action: "poweroff", danger: true }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: 28
+                                    height: 28
+                                    radius: 14
+                                    color: pMouse.containsMouse
+                                        ? (modelData.danger
+                                            ? Qt.rgba(0.953, 0.545, 0.659, 0.26)
+                                            : Qt.rgba(0.796, 0.651, 0.969, 0.20))
+                                        : "transparent"
+                                    Behavior on color { ColorAnimation { duration: 110 } }
+
+                                    BundledIcon {
+                                        anchors.centerIn: parent
+                                        width: 15
+                                        height: 15
+                                        name: BundledIcons.roleName(modelData.icon)
+                                        color: modelData.danger ? "#f38ba8" : "#cdd6f4"
+                                        outlined: false
+                                    }
+
+                                    // Crisp hover label right above the button
+                                    Rectangle {
+                                        visible: pMouse.containsMouse
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.bottom: parent.top
+                                        anchors.bottomMargin: 8
+                                        width: tipLabel.implicitWidth + 12
+                                        height: 20
+                                        radius: 6
+                                        color: Qt.rgba(0.067, 0.067, 0.106, 0.92)
+                                        border.width: 1
+                                        border.color: Qt.rgba(0.796, 0.651, 0.969, 0.30)
+                                        Text {
+                                            id: tipLabel
+                                            anchors.centerIn: parent
+                                            text: modelData.label
+                                            color: modelData.danger ? "#f38ba8" : "#cdd6f4"
+                                            font { pixelSize: 10; weight: Font.Medium; family: "sans-serif" }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: pMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            const act = modelData.action
+                                            AppLauncherService.close()
+                                            Qt.callLater(function() {
+                                                if (act === "lock")
+                                                    ControlCenterService.lockSession()
+                                                else if (act === "suspend")
+                                                    ControlCenterService.suspendSystem()
+                                                else
+                                                    ControlCenterService.requestSessionAction(act)
+                                            })
+                                        }
                                     }
                                 }
                             }
