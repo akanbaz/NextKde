@@ -42,16 +42,13 @@ Scope {
     // Important dialogs are a fixed-content, fixed-size family, so their corner
     // is a literal rather than a shape token: it holds still if the token scale
     // moves, and it is deliberately rounder than shape.extraLarge (26/30).
-    property real radius: 32
-    property real cornerExponent: AppearanceTokens.shape.cornerExponent
-    // Outer shadow. It is cast entirely outside the card's outline (see
-    // KosCardShadow): a translucent card cannot carry a shadow underneath
-    // itself, because the glass would show that darkening through the material.
+    property real radius: 22
+    property real cornerExponent: 2.0
     property bool shadowEnabled: true
-    property real shadowOffsetX: 12
-    property real shadowOffsetY: 16
-    property real shadowSoftness: 18
-    property color shadowColor: Qt.rgba(0.5, 0.5, 0.5, 0.30)
+    property real shadowOffsetX: 0
+    property real shadowOffsetY: 12
+    property real shadowSoftness: 24
+    property color shadowColor: Qt.rgba(0, 0, 0, 0.48)
     // 0 = real shadow. 1/2/3 paint the diagnostics described in KosCardShadow --
     // a probe is the only way to tell a clipped surface apart from a
     // mis-shaped or mis-wired one without guessing.
@@ -184,38 +181,28 @@ Scope {
             id: cardPanel
             z: 1
             radius: root.radius
-            cornerExponent: root.cornerExponent
-            materialDepth: root.materialDepth
-            material: "thick"
+            cornerExponent: 2.0
+            frostOnly: true
+            materialDepth: 0
+            material: "regular"
             baseColor: root.baseColor
-            surfaceOpacity: root.surfaceOpacity
-            // A dialog is a decision surface: a table of buttons over the
-            // desktop, not a window onto it. In a tonal shell the plate is the
-            // only thing the desktop could read through, and the tonal branch
-            // ignores the `surfaceOpacity` above -- this is the knob that
-            // reaches it. The compositor scrim stays wired and is simply
-            // covered: KWin draws the backdrop before the client content.
-            tonalOpacity: 1.0
-            ambientPrimary: root.ambientPrimary
-            ambientSecondary: root.ambientSecondary
-            ambientStrength: root.ambientStrength
-            useKwinEffect: true
-            // Publish our own blur level to the compositor (protocol v4 set_blur);
-            // no other surface in the shell opts in, so dialogs stop inheriting the
-            // global BlurStrength while everything else keeps following it.
-            blurOverrideEnabled: true
-            blurStrength: root.blurStrength
-            scrimEnabled: true
-            scrimLevel: "custom"
-            // Important interactions prioritize legibility. The host may make
-            // the full-screen backdrop completely transparent; a strong
-            // theme-polarized KWin scrim then carries the contrast contract.
-            scrimCap: root.fixedScrimOpacity
-            scrimDecay: 1.0
-            scrimFixed: true
-            scrimGraphite: root.fixedScrimTone === "graphite"
-            scrimPearl: root.fixedScrimTone === "pearl"
-            scrimTintOverride: root.finalGlassIsDark ? 0 : 1
+            surfaceOpacity: 1.0
+            tonalOpacity: 0.92
+            ambientPrimary: "transparent"
+            ambientSecondary: "transparent"
+            ambientStrength: 0
+            useKwinEffect: false
+            blurOverrideEnabled: false
+            scrimEnabled: false
+
+            Rectangle {
+                anchors.fill: parent
+                radius: root.radius
+                color: root.finalGlassIsDark ? Qt.rgba(0.118, 0.118, 0.180, 0.94) : Qt.rgba(1, 1, 1, 0.94)
+                border.width: 1
+                border.color: root.finalGlassIsDark ? Qt.rgba(0.796, 0.651, 0.969, 0.30) : Qt.rgba(0, 0, 0, 0.14)
+                z: -1
+            }
 
             width: cardHost.width + root.contentPadding * 2
             height: cardHost.height + root.contentPadding * 2
