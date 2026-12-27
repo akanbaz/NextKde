@@ -588,7 +588,7 @@ PopupWindow {
     // The session list dispatches through here. The three destructive entries
     // open the shared confirmation dialog; other entries act immediately.
     function runSessionAction(action) {
-        if (action === "logout" || action === "reboot" || action === "poweroff") {
+        if (action === "logout" || action === "reboot" || action === "reboot-windows" || action === "poweroff") {
             panel.pendingConfirmAction = action
             return
         }
@@ -1112,6 +1112,8 @@ PopupWindow {
                 ControlCenterService.powerOffSystem()
             else if (action === "reboot")
                 ControlCenterService.rebootSystem()
+            else if (action === "reboot-windows")
+                ControlCenterService.rebootToWindows()
             else if (action === "logout")
                 ControlCenterService.logoutCurrentSession()
         }

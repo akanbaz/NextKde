@@ -39,6 +39,7 @@ Item {
             { label: I18n.tr("Sleep"), cmd: "suspend",
               enabled: sessionReady && ControlCenterService.canSuspend },
             { label: I18n.tr("Restart…"), cmd: "reboot", enabled: sessionReady },
+            { label: I18n.tr("Restart to Windows…"), cmd: "reboot-windows", enabled: sessionReady },
             { label: I18n.tr("Shut Down…"), cmd: "poweroff", enabled: sessionReady },
             { separator: true },
             { label: I18n.tr("Lock Screen"), cmd: "lock", enabled: sessionReady },
@@ -102,7 +103,7 @@ Item {
                 ControlCenterService.lockSession()
             else if (cmd === "suspend")
                 ControlCenterService.suspendSystem()
-            else if (cmd === "reboot" || cmd === "poweroff" || cmd === "logout") {
+            else if (cmd === "reboot" || cmd === "reboot-windows" || cmd === "poweroff" || cmd === "logout") {
                 // Let ContextMenu finish its click dispatch before presenting
                 // the existing control-center confirmation dialog.
                 Qt.callLater(function() { ControlCenterService.requestSessionAction(cmd) })

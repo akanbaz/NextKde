@@ -41,7 +41,8 @@ KosFloatPanel {
                 height: 26
                 name: BundledIcons.roleName(sessionConfirm.actionLabel === "poweroff"
                     ? "powerOff"
-                    : (sessionConfirm.actionLabel === "reboot" ? "reboot" : "logout"))
+                    : (sessionConfirm.actionLabel === "reboot" || sessionConfirm.actionLabel === "reboot-windows"
+                        ? "reboot" : "logout"))
                 color: "#f38ba8"
             }
         }
@@ -55,7 +56,8 @@ KosFloatPanel {
             }
             horizontalAlignment: Text.AlignHCenter
             text: sessionConfirm.actionLabel === "poweroff" ? I18n.tr("Power off now?")
-                : (sessionConfirm.actionLabel === "reboot" ? I18n.tr("Restart now?") : I18n.tr("Log out now?"))
+                : (sessionConfirm.actionLabel === "reboot-windows" ? I18n.tr("Restart to Windows?")
+                : (sessionConfirm.actionLabel === "reboot" ? I18n.tr("Restart now?") : I18n.tr("Log out now?")))
             color: sessionConfirm.contentForegroundColor
             font { pixelSize: 16; weight: Font.Bold; family: "sans-serif" }
         }
@@ -68,7 +70,9 @@ KosFloatPanel {
                 right: parent.right
             }
             horizontalAlignment: Text.AlignHCenter
-            text: I18n.tr("Unsaved work may be lost")
+            text: sessionConfirm.actionLabel === "reboot-windows"
+                ? I18n.tr("Next boot only, then back to CachyOS")
+                : I18n.tr("Unsaved work may be lost")
             color: sessionConfirm.contentSecondaryColor
             font { pixelSize: 12; family: "sans-serif" }
         }
@@ -115,7 +119,8 @@ KosFloatPanel {
                 Text {
                     anchors.centerIn: parent
                     text: sessionConfirm.actionLabel === "poweroff" ? I18n.tr("Power Off")
-                        : (sessionConfirm.actionLabel === "reboot" ? I18n.tr("Restart") : I18n.tr("Log Out"))
+                        : (sessionConfirm.actionLabel === "reboot" || sessionConfirm.actionLabel === "reboot-windows"
+                            ? I18n.tr("Restart") : I18n.tr("Log Out"))
                     color: executeConfirmMouse.containsMouse ? "#11111b" : "#f38ba8"
                     font { pixelSize: 13; weight: Font.DemiBold; family: "sans-serif" }
                 }

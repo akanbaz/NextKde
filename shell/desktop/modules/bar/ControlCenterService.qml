@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 import "../../../shared/qml/i18n"
 import "../common/AudioOutputNames.mjs" as AudioOutputNames
@@ -456,6 +457,27 @@ QtObject {
     function suspendSystem() { return _sessionAction("session.suspend", I18n.tr("Failed to suspend")) }
     function hibernateSystem() { return _sessionAction("session.hibernate", I18n.tr("Failed to hibernate")) }
     function rebootSystem() { return _sessionAction("session.reboot", I18n.tr("Failed to reboot")) }
+    property Process _rebootWindowsProcess: Process {
+        command: ["/usr/bin/sudo", "-n", "/usr/local/sbin/reboot-to-windows"]
+        onExited: function(exitCode) {
+            service.sessionActionInProgress = false
+            if (exitCode !== 0) {
+                const msg = I18n.tr("Restart to Windows helper not installed or sudo rule missing")
+                service.lastSessionError = msg
+                Quickshell.execDetached(["notify-send", "-a", "KOS", "-i", "system-reboot",
+                    I18n.tr("Restart to Windows failed"),
+                    msg + " (/usr/local/sbin/reboot-to-windows)"])
+            }
+        }
+    }
+    function rebootToWindows() {
+        if (sessionActionInProgress)
+            return false
+        sessionActionInProgress = true
+        lastSessionError = ""
+        _rebootWindowsProcess.running = true
+        return true
+    }
     function powerOffSystem() { return _sessionAction("session.poweroff", I18n.tr("Failed to power off")) }
     function switchUser() { return _sessionAction("session.switch-user", I18n.tr("Failed to switch user")) }
     function logoutCurrentSession() { return _sessionAction("session.logout", I18n.tr("Failed to log out")) }
