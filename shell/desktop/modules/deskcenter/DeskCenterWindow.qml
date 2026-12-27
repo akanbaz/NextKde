@@ -315,6 +315,10 @@ PanelWindow {
             surface: false }
     }
     readonly property var widgetDefinitions: {
+        // Wait until persisted visibility flags finish loading so hidden
+        // DeskCenter widgets never construct, flash, and tear down at boot.
+        if (!AppearanceConfigService.ready)
+            return []
         // Make the binding depend on persisted configuration changes.
         const revision = DeskCenterConfigService.revision
         // Reading the visibility list here is what makes the switch in the

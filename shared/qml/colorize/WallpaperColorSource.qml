@@ -65,14 +65,46 @@ QtObject {
     readonly property int _pollSkip: 4
     // Keep a QML-owned reference while resolving a wallpaper package.
     property var _resolveProcess: null
+    property var _cacheWriteProcess: null
+    readonly property string _paletteCacheDir: Quickshell.stateDir + "/artwork-palette"
+    readonly property string _paletteCachePath: _paletteCacheDir + "/wallpaper-cache.json"
+    property string _cachedUrl: ""
+    property color _cachedPrimary: "transparent"
+    property color _cachedSecondary: "transparent"
+    property string _lastEmittedKey: ""
+    property bool _cacheLoaded: false
+    property bool _deferPaletteActive: false
+    readonly property bool paletteCacheHit: _cachedUrl.length > 0
+        && wallpaperUrl.toString().length > 0
+        && _cachedUrl === wallpaperUrl.toString()
+        && _cachedPrimary.a > 0
     property string proceduralPrimary: ""
-    readonly property color primary: proceduralPrimary || palette.primary
-    readonly property color secondary: proceduralPrimary || palette.secondary
-    readonly property bool ready: proceduralPrimary.length > 0 || palette.ready
+    readonly property color primary: proceduralPrimary
+        || (palette.ready ? palette.primary : (paletteCacheHit ? _cachedPrimary : palette.primary))
+    readonly property color secondary: proceduralPrimary
+        || (palette.ready ? palette.secondary : (paletteCacheHit ? _cachedSecondary : palette.secondary))
+    readonly property bool ready: proceduralPrimary.length > 0 || palette.ready || paletteCacheHit
     onProceduralPrimaryChanged: {
         if (ready) {
             ColorScheme.setSeed(primary)
             paletteChanged(primary, secondary)
+        }
+    }
+    onPaletteCacheHitChanged: {
+        if (paletteCacheHit && proceduralPrimary.length === 0 && !palette.ready) {
+            const key = _cachedUrl + "|" + _cachedPrimary + "|" + _cachedSecondary
+            if (key !== _lastEmittedKey) {
+                _lastEmittedKey = key
+                console.log("[WallpaperColorSource] cache hit primary=" + _cachedPrimary
+                    + " secondary=" + _cachedSecondary)
+                ColorScheme.setSeed(_cachedPrimary)
+                paletteChanged(_cachedPrimary, _cachedSecondary)
+            }
+            _deferPaletteActive = true
+            _deferPaletteTimer.restart()
+        } else if (!paletteCacheHit) {
+            _deferPaletteTimer.stop()
+            _deferPaletteActive = false
         }
     }
 
@@ -398,9 +430,66 @@ QtObject {
         onTriggered: svc.refresh()
     }
 
+    function _writePaletteCache(urlStr, pColor, sColor) {
+        if (!urlStr || !pColor || pColor.a <= 0)
+            return
+        if (_cacheWriteProcess) {
+            _cacheWriteProcess.running = false
+            _cacheWriteProcess.destroy()
+            _cacheWriteProcess = null
+        }
+        const payload = JSON.stringify({
+            url: urlStr,
+            primary: String(pColor),
+            secondary: String(sColor)
+        })
+        const proc = _processFactory.createObject(svc, {
+            command: ["sh", "-c",
+                "mkdir -p \"$1\" && printf '%s' \"$3\" > \"$2.$$.tmp\" && mv \"$2.$$.tmp\" \"$2\"",
+                "wallpaper-cache-write", _paletteCacheDir, _paletteCachePath, payload]
+        })
+        _cacheWriteProcess = proc
+        proc.exited.connect(function() {
+            if (svc._cacheWriteProcess === proc)
+                svc._cacheWriteProcess = null
+            proc.destroy()
+        })
+        proc.running = true
+    }
+
+    property FileView _paletteCacheFile: FileView {
+        path: svc._paletteCachePath
+        preload: true
+        watchChanges: false
+        onLoaded: {
+            try {
+                const parsed = JSON.parse(text())
+                if (parsed && parsed.url && parsed.primary && parsed.secondary) {
+                    // Set colours before URL so paletteCacheHit reads both.
+                    svc._cachedPrimary = parsed.primary
+                    svc._cachedSecondary = parsed.secondary
+                    svc._cachedUrl = String(parsed.url)
+                }
+            } catch (e) {
+                svc._cachedUrl = ""
+            }
+            svc._cacheLoaded = true
+        }
+        onLoadFailed: function() {
+            svc._cachedUrl = ""
+            svc._cacheLoaded = true
+        }
+    }
+
+    property Timer _deferPaletteTimer: Timer {
+        interval: 5000
+        repeat: false
+        onTriggered: svc._deferPaletteActive = false
+    }
+
     property ArtworkColorSource _palette: ArtworkColorSource {
         id: palette
-        source: svc.wallpaperUrl
+        source: (!svc._cacheLoaded || svc._deferPaletteActive) ? "" : svc.wallpaperUrl
         // LiquidGlassSurface owns the slow visual transition for wallpaper
         // adaptation. Keep the palette value immediate and unambiguous.
         transitionDuration: 0
@@ -410,12 +499,25 @@ QtObject {
         target: palette
         function onReadyChanged() {
             if (palette.ready) {
-                console.log("[WallpaperColorSource] primary=" + palette.primary
-                    + " secondary=" + palette.secondary)
-                // The sampled primary is the seed for the Material scheme. It is
-                // computed in-process, so no external tool has to re-read the image.
-                ColorScheme.setSeed(svc.primary)
-                svc.paletteChanged(svc.primary, svc.secondary)
+                const urlStr = svc.wallpaperUrl.toString()
+                const key = urlStr + "|" + palette.primary + "|" + palette.secondary
+                if (key !== svc._lastEmittedKey) {
+                    svc._lastEmittedKey = key
+                    console.log("[WallpaperColorSource] primary=" + palette.primary
+                        + " secondary=" + palette.secondary)
+                    // The sampled primary is the seed for the Material scheme. It is
+                    // computed in-process, so no external tool has to re-read the image.
+                    ColorScheme.setSeed(svc.primary)
+                    svc.paletteChanged(svc.primary, svc.secondary)
+                }
+                if (urlStr !== svc._cachedUrl
+                        || String(palette.primary) !== String(svc._cachedPrimary)
+                        || String(palette.secondary) !== String(svc._cachedSecondary)) {
+                    svc._cachedUrl = urlStr
+                    svc._cachedPrimary = palette.primary
+                    svc._cachedSecondary = palette.secondary
+                    svc._writePaletteCache(urlStr, palette.primary, palette.secondary)
+                }
             }
         }
     }
